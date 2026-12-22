@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4caf50">
+  <meta name="description" content="BahçeBot: 6×6'dan 12×12'ye büyüyen 12 seviyeli, ilkokul 4. sınıflar için Türkçe algoritmik düşünme ve hata bulma oyunu.">
+  <title>BahçeBot</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Oyun modu seçimi -->
+  <main id="screen-modes" class="screen home" aria-labelledby="modes-title">
+    <section class="hero">
+      <div class="hero-art" id="modes-art" aria-hidden="true"></div>
+      <h1 id="modes-title" tabindex="-1">BahçeBot</h1>
+      <p class="tagline">Robotu çiçeğe ulaştır!</p>
+    </section>
+    <section class="mode-options" aria-label="Oyun modu">
+      <button class="btn mode-option" id="btn-solo" type="button">
+        <span>Tek başına oyna</span>
+        <small>Kendi seviyelerinde ilerle.</small>
+      </button>
+      <button class="btn mode-option mode-class" id="btn-class" type="button">
+        <span>Sınıfça oyna</span>
+        <small>Öğrenciler sırayla oynasın, sonuçları karşılaştır.</small>
+      </button>
+    </section>
+  </main>
+
+  <!-- Ana sayfa -->
+  <main id="screen-home" class="screen home" hidden>
+    <section class="hero">
+      <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+      <h1>BahçeBot</h1>
+      <p class="tagline">Robotu çiçeğe ulaştır!</p>
+      <p class="home-player" id="home-player" hidden></p>
+      <div class="hero-actions">
+        <button class="btn btn-play" id="btn-play" type="button"></button>
+        <button class="btn btn-soft" id="btn-howto" type="button">Nasıl oynanır?</button>
+      </div>
+    </section>
+
+    <section class="levels-card" aria-label="Seviyeler">
+      <div class="level-grid" id="level-grid"></div>
+    </section>
+
+    <footer class="home-footer">
+      <button class="link-btn" id="btn-home-back" type="button"></button>
+      <span class="dot-sep" aria-hidden="true">·</span>
+      <button class="link-btn" id="btn-results" type="button">Öğretmen</button>
+      <span class="dot-sep" aria-hidden="true">·</span>
+      <button class="link-btn" id="btn-sound-home" type="button"></button>
+    </footer>
+  </main>
+
+  <!-- Sınıf listesi ve karşılaştırma -->
+  <main id="screen-classroom" class="screen classroom" hidden>
+    <header class="topbar">
+      <button class="btn btn-soft btn-small" id="btn-class-back" type="button">Oyun modu</button>
+      <div class="topbar-title"><h1 class="level-title" id="classroom-title" tabindex="-1">Sınıfça oyun</h1></div>
+    </header>
+    <section class="card">
+      <form class="student-form" id="student-form">
+        <div class="class-field">
+          <label for="student-name">Öğrencinin adı soyadı</label>
+          <input id="student-name" type="text" maxlength="100" required autocomplete="off">
+        </div>
+        <button class="btn btn-play btn-small" type="submit">Öğrenci ekle</button>
+      </form>
+      <p class="results-note">Öğrenci adları ve sonuçları yalnızca bu tarayıcıda saklanır.</p>
+      <p class="class-warning" id="class-storage-warning" role="alert" hidden></p>
+    </section>
+    <section class="card" aria-labelledby="class-results-title">
+      <div class="class-results-header">
+        <h2 id="class-results-title">Performans karşılaştırması</h2>
+        <div class="class-tools" id="class-tools" hidden>
+          <div class="class-field">
+            <label for="class-level">Karşılaştırılacak seviye</label>
+            <select id="class-level">
+              <option value="">Tüm seviyeler</option>
+            </select>
+          </div>
+          <button class="btn btn-danger btn-small" id="btn-class-reset" type="button">Sınıf ilerlemesini sıfırla</button>
+        </div>
+      </div>
+      <p class="operation-status" id="class-feedback" role="status"></p>
+      <p class="results-note" id="class-empty">İlk öğrenciyi eklediğinizde sınıf listesi burada görünür.</p>
+      <div class="table-wrap" id="class-table-wrap" tabindex="0" aria-labelledby="class-results-title" hidden>
+        <table class="results-table class-table">
+          <thead>
+            <tr>
+              <th scope="col">Öğrenci</th>
+              <th scope="col" id="class-progress-heading">Tamamlanan</th>
+              <th scope="col">Deneme</th>
+              <th scope="col">Çarpma</th>
+              <th scope="col">İpucu</th>
+              <th scope="col" id="class-best-heading" hidden>En az komut</th>
+              <th scope="col">İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="class-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Oyun ekranı -->
+  <main id="screen-game" class="screen game" hidden>
+    <header class="topbar">
+      <button class="btn btn-soft btn-small btn-icon" id="btn-back" type="button" aria-label="Seviyelere dön" title="Seviyeler"></button>
+      <div class="topbar-title">
+        <span class="level-num" id="level-num"></span>
+        <span class="level-title" id="level-title" tabindex="-1"></span>
+        <span class="game-player" id="game-player" hidden></span>
+      </div>
+      <div class="topbar-tools">
+        <button class="btn btn-soft btn-small" id="btn-hint" type="button"></button>
+        <button class="btn btn-soft btn-small btn-icon" id="btn-speed" type="button" title="Hız"></button>
+        <button class="btn btn-soft btn-small btn-icon" id="btn-sound" type="button" title="Ses"></button>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <section class="play-col">
+        <div class="board-frame" id="board-frame">
+          <div class="board" id="board">
+            <div class="board-grid" id="board-grid"></div>
+            <div class="actors" id="actors" aria-hidden="true"></div>
+            <div class="robot" id="robot" aria-hidden="true">
+              <div class="robot-bump" id="robot-bump">
+                <div class="robot-rot" id="robot-rot"></div>
+              </div>
+            </div>
+            <div class="fx" id="fx" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-col">
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+        <div class="card program-card">
+          <ol class="program" id="program" aria-label="Komut listesi"></ol>
+          <div class="edit-row">
+            <button class="btn btn-soft btn-small" id="btn-delete" type="button"></button>
+            <button class="btn btn-soft btn-small" id="btn-clear" type="button"></button>
+            <button class="btn btn-soft btn-small" id="btn-preset" type="button" hidden></button>
+          </div>
+        </div>
+
+        <div class="palette" id="palette" aria-label="Komut ekle"></div>
+
+        <div class="run-row">
+          <button class="btn btn-run" id="btn-run" type="button"></button>
+          <button class="btn btn-step" id="btn-step" type="button"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Öğretmen ekranı -->
+  <main id="screen-results" class="screen results" hidden>
+    <header class="topbar">
+      <button class="btn btn-soft btn-small" id="btn-results-back" type="button"></button>
+      <div class="topbar-title"><h1 class="level-title" id="results-title" tabindex="-1">Sonuçlar</h1></div>
+      <div class="topbar-tools"></div>
+    </header>
+    <section class="card">
+      <h2 class="results-student" id="results-student" hidden></h2>
+      <p class="results-summary" id="results-summary"></p>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col">Seviye</th>
+              <th scope="col">Kavram</th>
+              <th scope="col">Durum</th>
+              <th scope="col">Deneme</th>
+              <th scope="col">Çarpma</th>
+              <th scope="col">İpucu</th>
+              <th scope="col">En az komut</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+      <p class="results-note" id="results-reason"></p>
+      <p class="results-note">Bu bilgiler yalnızca bu tarayıcıda saklanır.</p>
+      <div class="results-actions">
+        <button class="btn btn-soft" id="btn-copy" type="button">Sonuçları kopyala</button>
+        <button class="btn btn-soft" id="btn-unlock" type="button"></button>
+        <button class="btn btn-danger" id="btn-reset" type="button">Tek oyuncu ilerlemesini sıfırla</button>
+        <button class="btn btn-danger" id="btn-student-reset" type="button" hidden>Öğrenci ilerlemesini sıfırla</button>
+        <button class="btn btn-danger" id="btn-student-remove" type="button" hidden>Öğrenciyi çıkar</button>
+      </div>
+      <p class="operation-status" id="results-feedback" role="status"></p>
+      <textarea class="copy-fallback" id="copy-fallback" readonly hidden aria-label="Kopyalanacak sonuçlar"></textarea>
+    </section>
+  </main>
+
+  <!-- Açılır pencere -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-art" id="modal-art" aria-hidden="true"></div>
+      <h2 id="modal-title"></h2>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
